@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="WBNL Screener">
+  <link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <title>WBNL Screener</title>
+  <link rel="stylesheet" href="assets/styles.css?v=2a7d7c58bb">
+</head>
+<body class="passcode-locked">
+
+  <!-- Passcode Lock Gate -->
+  <div id="passcode-gate" role="dialog" aria-modal="true" aria-labelledby="passcode-title">
+    <div class="passcode-card">
+      <div class="passcode-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </div>
+      <h1 class="passcode-title" id="passcode-title">Quality and moat screener</h1>
+      <p class="passcode-subtitle">Enter 4-digit passcode to unlock</p>
+      <div class="passcode-dots" id="passcode-dots" aria-label="Passcode digits entered">
+        <span class="passcode-dot" data-dot="0"></span>
+        <span class="passcode-dot" data-dot="1"></span>
+        <span class="passcode-dot" data-dot="2"></span>
+        <span class="passcode-dot" data-dot="3"></span>
+      </div>
+      <div class="passcode-status" id="passcode-status" role="status" aria-live="polite"></div>
+      <div class="passcode-keypad" id="passcode-keypad">
+        <button type="button" class="passcode-key" data-digit="1">1</button>
+        <button type="button" class="passcode-key" data-digit="2">2</button>
+        <button type="button" class="passcode-key" data-digit="3">3</button>
+        <button type="button" class="passcode-key" data-digit="4">4</button>
+        <button type="button" class="passcode-key" data-digit="5">5</button>
+        <button type="button" class="passcode-key" data-digit="6">6</button>
+        <button type="button" class="passcode-key" data-digit="7">7</button>
+        <button type="button" class="passcode-key" data-digit="8">8</button>
+        <button type="button" class="passcode-key" data-digit="9">9</button>
+        <button type="button" class="passcode-key action-key" data-action="clear" aria-label="Clear passcode">Clear</button>
+        <button type="button" class="passcode-key" data-digit="0">0</button>
+        <button type="button" class="passcode-key action-key" data-action="backspace" aria-label="Delete last digit">&#x232B;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Global Header -->
+  <header class="app-header">
+    <div class="brand-title">
+      <div class="brand-left">
+        <img class="brand-logo" src="assets/brand-mark.png" width="26" height="26" alt="Quality and moat screener logo">
+        <span class="brand-name">Quality and moat screener</span>
+        <span class="badge-version">v12.1</span>
+        <span class="brand-subtitle">5-gate quality screen and intrinsic valuation</span>
+      </div>
+      <span class="badge-updated" id="price-update" title="Latest share price date in the screener dataset"><span class="updated-prefix">Price update: </span>2026-12-31</span>
+    </div>
+  </header>
+
+  <!-- View Tabs: Top-Down 3-Tier Equity Credit Funnel + S&P 500 + Framework -->
+  <nav class="tab-bar">
+    <button class="tab-btn active" data-tab="qpass" onclick="setTab('qpass')" title="Investment-grade equities rated AAA to BBB, based on the 5 quality gates and financial checks.">
+      <span class="tab-label-full">🛡️ Investment grade</span>
+      <span class="tab-label-short"><span class="tab-ico" aria-hidden="true">🛡️ </span>Inv. grade</span>
+      <span class="pill-count" id="count-qpass">0</span>
+    </button>
+    <button class="tab-btn" data-tab="moat_universe" onclick="setTab('moat_universe')" title="All companies assigned an equity rating from AAA to CCC (excluding unrated companies).">
+      <span class="tab-label-full">📋 With rating</span>
+      <span class="tab-label-short"><span class="tab-ico" aria-hidden="true">📋 </span>Rated</span>
+      <span class="pill-count" id="count-moat-universe">0</span>
+    </button>
+    <button class="tab-btn" data-tab="all" onclick="setTab('all')" title="All screened companies across US, EU, and CA, including unrated companies.">
+      <span class="tab-label-full">🔍 Full universe</span>
+      <span class="tab-label-short"><span class="tab-ico" aria-hidden="true">🔍 </span>All</span>
+      <span class="pill-count" id="count-all">0</span>
+    </button>
+    <button class="tab-btn tab-btn-right" data-tab="sp500" onclick="setTab('sp500')" title="S&amp;P 500 index level vs fair value and 0g floor, sector shift, and historical implied discount rate.">
+      <span class="tab-label-full">📈 S&amp;P 500</span>
+      <span class="tab-label-short"><span class="tab-ico" aria-hidden="true">📈 </span>S&amp;P</span>
+    </button>
+    <button class="tab-btn" data-tab="methodology" onclick="setTab('methodology')" title="Guide to the 5 quality gates, equity rating matrix, 0g floor grow-in, and DCF valuation model.">
+      <span class="tab-label-full">📖 Framework</span>
+      <span class="tab-label-short"><span class="tab-ico" aria-hidden="true">📖 </span>Framework</span>
+    </button>
+  </nav>
+
+  <!-- Layer 2: 0g Grow-In × Excess IRR Entry Bar (visible on Investment Grade) -->
+  <div class="playbook-bar" id="playbook-bar" role="tablist" aria-label="Entry zone filter"></div>
+
+  <!-- Layer 3: Minimal Utility & Trap-Hygiene Bar -->
+  <section class="controls-bar" id="controls-section">
+    <div class="filters-left">
+      <!-- Search Input (matches ticker, company, and sector) -->
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="filter-search" class="search-input" placeholder="Search ticker, company, sector..." title="Filter companies by ticker symbol, company name, or sector." oninput="handleSearchInput()">
+        <button id="search-clear" class="search-clear" onclick="clearSearch()" aria-label="Clear search" title="Clear search">&times;</button>
+      </div>
+
+      <!-- Market Universe Pills -->
+      <div class="market-pills">
+        <button class="market-btn active" data-market="all" onclick="setMarket('all')" title="Show companies from all markets (US, EU, and CA).">All</button>
+        <button class="market-btn" data-market="us" onclick="setMarket('us')" title="Show US-listed companies.">🇺🇸 US</button>
+        <button class="market-btn" data-market="eu" onclick="setMarket('eu')" title="Show European-listed companies.">🇪🇺 EU</button>
+        <button class="market-btn" data-market="ca" onclick="setMarket('ca')" title="Show Canadian-listed companies.">🇨🇦 CA</button>
+      </div>
+
+      <!-- Equity Credit Rating Pill Switch (Tab-Adaptive across Investment Grade, With Rating, and Full Universe) -->
+      <div class="market-pills" id="rating-filter-pills" role="group" aria-label="Filter by equity rating"></div>
+
+      <!-- 3-Step Guard Toggle: All, Stable only, Stable + no downtrend (All by default) -->
+      <div class="market-pills guard-pills" id="guard-filter-pills" role="group" aria-label="Filter by outlook and price trend">
+        <button type="button" class="market-btn active" data-guard="all" onclick="setGuardFilter('all')" title="Show all companies regardless of outlook or price trend.">All</button>
+        <button type="button" class="market-btn" data-guard="stable" onclick="setGuardFilter('stable')" title="Hide companies on Negative Watch (deteriorating ROIC, margin, or capital intensity).">Stable only</button>
+        <button type="button" class="market-btn" data-guard="stable_no_downtrend" onclick="setGuardFilter('stable_no_downtrend')" title="Hide companies on Negative Watch and stocks trading below a falling 30-week moving average.">Stable + no downtrend</button>
+      </div>
+
+      <!-- Sort Filter (10 high-signal sorts; click any table header for custom sort) -->
+      <select id="filter-sort" class="select-filter" title="Sort companies by rating, excess return, perpetual IRR, 0g grow-in, or valuation. Click any table column header for other sorts." onchange="applySortFromSelect(this.value)">
+        <option value="equity_rating-asc" selected>Sort: Highest rating ↑</option>
+        <option value="excess_return-desc">Sort: Excess return ↓</option>
+        <option value="implied_return-desc">Sort: Perpetual IRR ↓</option>
+        <option value="payback_yrs-asc">Sort: Shortest 0g grow-in ↑</option>
+        <option value="roic_1y_chg-desc">Sort: Δ 12M ROIC ↓</option>
+        <option value="g_market-asc">Sort: Market-implied growth ↑</option>
+        <option value="vs_par-asc">Sort: Discount vs fair value ↑</option>
+        <option value="g_org_exp-desc">Sort: Model growth ↓</option>
+        <option value="sales_1y-desc">Sort: 1Y sales growth ↓</option>
+        <option value="cur_mult-asc">Sort: Current P/E ↑</option>
+        <option id="sort-custom-opt" style="display:none;"></option>
+      </select>
+
+      <!-- Full Universe Gate & Valuation Filters (paired so All valuations never wraps alone) -->
+      <div class="filter-select-pair" id="filter-fu-pair">
+        <!-- Primary Limit Filter (Visible ONLY in Full Universe tab) -->
+        <select id="filter-gate" class="select-filter" style="display:none;" title="Filter companies by investment-grade qualification or primary limiting factor." onchange="applyFilters()">
+          <option value="all">All primary limits</option>
+          <option value="INVESTMENT_GRADE">Investment grade (AAA to BBB)</option>
+          <option value="NO_MOAT_OR_PRICING">No moat or weak pricing</option>
+          <option value="SHORT_HORIZON_OR_DISRUPTION">Short horizon or disruption</option>
+          <option value="MANDATE_OR_LICENSE">Mandate or license limit</option>
+          <option value="STEWARDSHIP_OR_ALLOCATION">Stewardship or allocation breach</option>
+          <option value="SOLVENCY_OR_CASH">Balance-sheet or cash risk</option>
+          <option value="UNRATABLE">Unrated (unverifiable or incomplete)</option>
+        </select>
+
+        <!-- Valuation Audit Filter (Visible ONLY in Full Universe tab) -->
+        <select id="filter-val" class="select-filter" style="display:none;" title="Filter companies by valuation status (Valued, No value, No data, or balance-sheet check flags)." onchange="applyFilters()">
+          <option value="all">All valuations</option>
+          <option value="Valued">Valued</option>
+          <option value="No value">No value (fair value ≤ 0)</option>
+          <option value="No data">No data</option>
+          <option value="g6flag">Balance-sheet check flags (1+)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Controls Right: Filter Count, Mobile Filters Toggle, Density, View Toggle & Export Button -->
+    <div class="filters-right">
+      <span class="filter-count-pill" id="filter-count-pill" title="Companies matching current filters vs total in this tab."></span>
+      <button type="button" class="btn-mobile-filters" id="btn-mobile-filters" onclick="toggleMobileFilters()" aria-expanded="false" aria-controls="controls-section" title="Show or hide market, rating, and outlook filters">
+        <span>Filters</span>
+        <span class="pill-count" id="mobile-filters-badge" style="display: none;">0</span>
+        <span class="export-chevron" aria-hidden="true">▾</span>
+      </button>
+      <button type="button" class="btn-mobile-filters-reset" id="btn-mobile-filters-reset" onclick="resetAllFilters(true)" title="Clear all active filters">✕ Reset filters</button>
+      <button class="btn-export" id="btn-col-density" onclick="toggleColumnDensity()" title="Switch between compact columns and all columns" style="padding: 0 10px;">
+        <span id="col-density-label">All columns</span>
+      </button>
+      <div class="view-toggle">
+        <button class="view-btn" id="view-cards-btn" onclick="setViewMode('cards')" title="Card view">
+          <span>⊞</span> Cards
+        </button>
+        <button class="view-btn" id="view-table-btn" onclick="setViewMode('table')" title="Table view">
+          <span>☰</span> Table
+        </button>
+      </div>
+
+      <div class="export-menu-wrap" id="export-menu-wrap">
+        <button class="btn-export" id="btn-export" type="button" onclick="toggleExportMenu(event)" aria-haspopup="true" aria-expanded="false" aria-label="Download filtered companies" title="Download the currently filtered companies.">
+          <span>📥</span> <span class="toolbar-export-lbl">Export</span> <span class="export-chevron" aria-hidden="true">▾</span>
+        </button>
+        <div class="export-menu" id="export-menu" role="menu" aria-label="Export options">
+          <button class="export-menu-item" type="button" role="menuitem" onclick="exportCurrentView()">
+            <span class="export-menu-title">Summary CSV</span>
+            <span class="export-menu-sub">50 table columns for quick review</span>
+          </button>
+          <button class="export-menu-item" type="button" role="menuitem" onclick="exportDetailedCsv()">
+            <span class="export-menu-title">Full detail CSV</span>
+            <span class="export-menu-sub">All metrics, financials, gates, and notes for Excel</span>
+          </button>
+          <button class="export-menu-item" type="button" role="menuitem" onclick="exportFullDossierJson()">
+            <span class="export-menu-title">Full dossier (JSON)</span>
+            <span class="export-menu-sub">Complete data, audit ledgers, and history for Gemini</span>
+          </button>
+          <button class="export-menu-item" type="button" role="menuitem" onclick="exportFullDossierMarkdown()">
+            <span class="export-menu-title">Full dossier (Markdown)</span>
+            <span class="export-menu-sub">Readable research brief for Gemini or notes</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Mobile Horizontal Swipe Hint (outside scroll container so it stays centered) -->
+  <div class="mobile-swipe-hint" id="mobile-swipe-hint">👉 Swipe sideways to view all metrics - Tap any row to open the dossier</div>
+
+  <!-- Table Legend & Scroll Cue Bar -->
+  <div class="table-legend-bar" id="table-legend-bar">
+    <div class="table-legend-group" id="table-checks-legend">
+      <span><strong style="color: var(--text-muted);">Financial checks</strong> (Net debt - Interest cover - Cash conversion - Peak-to-peak):</span>
+      <span><span style="color: var(--green); font-weight: 700;">✓</span> Pass</span>
+      <span><span style="color: var(--amber); font-weight: 700;">⚠</span> Review flag</span>
+      <span><span style="color: var(--text-dim); font-weight: 700;">–</span> n/a (financials / missing)</span>
+    </div>
+    <span class="table-scroll-cue" id="table-scroll-cue" style="display: none;">Scroll right for more columns &rarr;</span>
+  </div>
+
+  <!-- Boot Loading Status (Multi-File Mode) -->
+  <div class="boot-status-banner" id="app-boot-status" style="display: none;" role="status" aria-live="polite"></div>
+
+  <!-- Main Table View -->
+  <main class="table-container" id="table-view">
+    <table id="screener-table">
+      <thead id="table-head"></thead>
+      <tbody id="table-body"></tbody>
+    </table>
+  </main>
+
+  <!-- Responsive Cards View -->
+  <main class="cards-container" id="cards-view" style="display: none;">
+    <div class="cards-grid" id="cards-grid"></div>
+  </main>
+
+  <!-- Shared Empty State -->
+  <div id="empty-state" class="empty-state" style="display: none;">
+    <div style="font-size: 28px; margin-bottom: 8px;">🔍</div>
+    <div>No companies match the current filters.</div>
+    <button class="btn-export" style="margin: 14px auto 0;" onclick="resetAllFilters(true)">✕ Reset all filters</button>
+  </div>
+
+  <!-- S&P 500 Overview Tab Content (Hidden by default) -->
+  <main class="methodology-container" id="sp500-view" style="display:none;">
+    <div class="sp500-stack" id="sp500-root"></div>
+  </main>
+
+  <!-- Methodology Tab Content (Hidden by default) -->
+  <main class="methodology-container" id="methodology-view" style="display:none;">
+    <div class="methodology-inner">
+<div class="boot-status-banner" id="framework-loading-state">Loading framework documentation...</div>
+    </div>
+  </main>
+
+  <!-- Floating Strategy Playbook Popover Tooltip -->
+  <div id="playbook-popover" class="playbook-popover" role="tooltip" aria-hidden="true"></div>
+
+  <!-- Slide-Out Dossier Drawer & Backdrop -->
+  <div class="drawer-overlay" id="drawer-overlay" onclick="closeDrawer()"></div>
+  <aside class="dossier-drawer" id="dossier-drawer" role="dialog" aria-modal="true" aria-labelledby="dossier-company" aria-hidden="true">
+    <div class="drawer-header">
+      <div class="drawer-id-row">
+        <span class="cell-ticker drawer-ticker-text" id="dossier-ticker"></span>
+        <span class="badge" id="dossier-market-badge"></span>
+      </div>
+      <div class="drawer-company-name" id="dossier-company"></div>
+      <div class="drawer-status-badges" id="dossier-status-badges">
+        <span class="badge" id="dossier-tier-badge" style="display:none;"></span>
+        <span class="badge" id="dossier-archetype-badge" style="display:none;"></span>
+        <span class="badge" id="dossier-cadence-badge" style="display:none;"></span>
+      </div>
+      <div class="drawer-header-actions">
+        <div class="drawer-stepper" id="drawer-stepper" role="group" aria-label="Step between filtered companies" style="display: none;">
+          <button type="button" class="drawer-step-btn" id="drawer-prev-btn" onclick="stepDrawerCompany(-1)" aria-label="Previous company" title="Previous company in current list ([ or Alt + Left arrow)">&lsaquo;</button>
+          <span class="drawer-step-pos" id="drawer-step-pos" title="Position in active filtered and sorted list">1 / 1</span>
+          <button type="button" class="drawer-step-btn" id="drawer-next-btn" onclick="stepDrawerCompany(1)" aria-label="Next company" title="Next company in current list (] or Alt + Right arrow)">&rsaquo;</button>
+        </div>
+        <div class="export-menu-wrap" id="dossier-export-menu-wrap">
+          <button class="btn-export btn-export-compact" id="btn-dossier-export" type="button" onclick="toggleDossierExportMenu(event)" aria-haspopup="true" aria-expanded="false" aria-label="Download this company dossier" title="Download this company dossier.">
+            <span>📥</span> <span class="dossier-export-lbl">Export</span> <span class="export-chevron" aria-hidden="true">▾</span>
+          </button>
+          <div class="export-menu" id="dossier-export-menu" role="menu" aria-label="Single company export options">
+            <button class="export-menu-item" type="button" role="menuitem" onclick="exportSelectedCompany('csv')">
+              <span class="export-menu-title">Full detail CSV</span>
+              <span class="export-menu-sub">All metrics, financials, gates, and notes for Excel</span>
+            </button>
+            <button class="export-menu-item" type="button" role="menuitem" onclick="exportSelectedCompany('json')">
+              <span class="export-menu-title">Full dossier (JSON)</span>
+              <span class="export-menu-sub">Complete data, audit ledgers, and history for Gemini</span>
+            </button>
+            <button class="export-menu-item" type="button" role="menuitem" onclick="exportSelectedCompany('md')">
+              <span class="export-menu-title">Full dossier (Markdown)</span>
+              <span class="export-menu-sub">Readable research brief for Gemini or notes</span>
+            </button>
+          </div>
+        </div>
+        <button class="btn-close" onclick="closeDrawer()" aria-label="Close drawer">&times;</button>
+      </div>
+      <div class="drawer-meta-line" id="dossier-meta"></div>
+    </div>
+
+    <!-- Drawer Sub-Navigation Tabs -->
+    <div class="drawer-nav-shell">
+      <div class="drawer-nav" role="tablist" aria-label="Company dossier sections">
+        <button type="button" class="dossier-tab-btn active" id="tab-btn-dossier-overview" role="tab" aria-selected="true" aria-controls="pane-dossier-overview" onclick="setDossierTab('overview')">
+          <span class="dossier-tab-icon" aria-hidden="true">📋</span><span class="dossier-tab-lbl-full">Overview and dossier</span><span class="dossier-tab-lbl-short">Overview</span>
+        </button>
+        <button type="button" class="dossier-tab-btn" id="tab-btn-dossier-ratios" role="tab" aria-selected="false" aria-controls="pane-dossier-ratios" onclick="setDossierTab('ratios')">
+          <span class="dossier-tab-icon" aria-hidden="true">📑</span><span class="dossier-tab-lbl-full">Financial ratios</span><span class="dossier-tab-lbl-short">Financials</span>
+        </button>
+        <button type="button" class="dossier-tab-btn" id="tab-btn-dossier-valuation" role="tab" aria-selected="false" aria-controls="pane-dossier-valuation" onclick="setDossierTab('valuation')">
+          <span class="dossier-tab-icon" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="2" y1="4" x2="14" y2="4"/><circle cx="6" cy="4" r="1.8" fill="var(--bg-surface)"/><line x1="2" y1="8" x2="14" y2="8"/><circle cx="11" cy="8" r="1.8" fill="var(--bg-surface)"/><line x1="2" y1="12" x2="14" y2="12"/><circle cx="5" cy="12" r="1.8" fill="var(--bg-surface)"/></svg></span><span class="dossier-tab-lbl-full">Valuation and sandbox</span><span class="dossier-tab-lbl-short">Valuation</span>
+        </button>
+        <button type="button" class="dossier-tab-btn" id="tab-btn-dossier-dcf" role="tab" aria-selected="false" aria-controls="pane-dossier-dcf" onclick="setDossierTab('dcf')">
+          <span class="dossier-tab-icon" aria-hidden="true">📊</span><span class="dossier-tab-lbl-full">DCF schedule</span><span class="dossier-tab-lbl-short">DCF</span>
+        </button>
+        <button type="button" class="dossier-tab-btn" id="tab-btn-dossier-valueline" role="tab" aria-selected="false" aria-controls="pane-dossier-valueline" onclick="setDossierTab('valueline')">
+          <span class="dossier-tab-icon" aria-hidden="true">📈</span><span>Value line</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="drawer-body" id="dossier-content">
+      <div class="dossier-loading-banner" id="dossier-loading-banner" style="display: none;" role="status" aria-live="polite">Loading company dossier...</div>
+      <!-- Tab Pane 1: Overview & Dossier (Top-Down 4-Layer Executive Brief) -->
+      <div id="pane-dossier-overview" class="dossier-tab-pane active" role="tabpanel" aria-labelledby="tab-btn-dossier-overview">
+        <!-- Layer 1: Rating, Buy Setup & Unified Decision Snapshot -->
+        <div class="dossier-section" id="dossier-quant-section">
+          <div class="section-title"><span>Decision snapshot (<span id="dossier-rate-title">hurdle</span>)</span></div>
+          <div class="dossier-action-strip" id="dossier-action-strip" style="margin-top: 0;"></div>
+          <div class="decision-grid">
+            <div class="decision-card">
+              <div class="decision-card-head">
+                <div class="label" title="Equity rating derived from five quality gates, multiple defense, equity coupon reliability, and forward outlook.">Equity protection rating</div>
+                <button type="button" class="btn-audit-link" onclick="jumpToRatingAudit()" title="Expand the step-by-step rating calculation">Why this rating? ↓</button>
+              </div>
+              <div class="hero-val" id="dossier-bond-rating">-</div>
+              <div class="hero-sub" id="dossier-bond-rating-sub">-</div>
+              <div class="hero-sub2" id="dossier-rating-summary-line"></div>
+            </div>
+
+            <div class="decision-card">
+              <div class="decision-card-head">
+                <div class="label" title="Latest share price and P/E compared with DCF fair value and the 0g floor (3% inflation growth only).">Price and multiples</div>
+              </div>
+              <div class="hero-val">
+                <span id="dossier-price">-</span>
+                <span class="hero-val-inline" id="dossier-vs-par">-</span>
+              </div>
+              <div class="hero-sub">Fair <b id="dossier-par-val">-</b> - 0g <b id="dossier-term-val">-</b> (<span id="dossier-vs-term">-</span>)</div>
+              <div class="hero-sub2">P/E <b id="dossier-cur-mult">-</b> - Fair (<span id="dossier-rate-pe">hurdle</span>) <b id="dossier-par-mult">-</b> - 0g <b id="dossier-term-mult">-</b></div>
+            </div>
+
+            <div class="decision-card">
+              <div class="decision-card-head">
+                <div class="label" title="Perpetual DCF Internal Rate of Return (IRR) at today's share price (% per year, equals the hurdle rate at fair value) and years of compounding needed for 0g value plus cash flows to cover today's share price.">Perpetual IRR and 0g grow-in</div>
+              </div>
+              <div class="hero-val" id="dossier-implied-return">-</div>
+              <div class="hero-sub" id="dossier-return-spread">-</div>
+              <div class="hero-sub2">0g grow-in <b id="dossier-bond-maturity">-</b> - <span id="dossier-bond-buffer">-</span></div>
+            </div>
+
+            <div class="decision-card">
+              <div class="decision-card-head">
+                <div class="label" title="Model organic growth vs market-implied growth, return on capital (tangible and GAAP ROIC, FCF conversion), and primary moat duration.">Growth, returns, and moat</div>
+              </div>
+              <div class="hero-val">
+                <span id="dossier-g-imp">-</span>
+                <span class="hero-val-inline" style="color: var(--text-muted); font-weight: 500;">vs <b id="dossier-g-market" style="color: var(--text-main);">-</b> market</span>
+              </div>
+              <div class="hero-sub"><span id="dossier-roic-label">ROIC</span> <b id="dossier-roic-op">-</b> (<span id="dossier-roic-sub-label">GAAP</span> <b id="dossier-roic-gaap">-</b>, FCF <b id="dossier-fcf-conv">-</b><span id="dossier-fcf-flag"></span>)</div>
+              <div class="hero-sub2">
+                <b id="dossier-moat-type" style="color: var(--text-main);">-</b> - <span id="dossier-cap">-</span>
+                <span id="dossier-cap-margin-inline"></span>
+                <div id="dossier-scale-tier" style="margin-top: 2px;"></div>
+                <div id="dossier-roic-rd" style="display: none; margin-top: 2px;" title="Estimated ROIC if 5 years of R&amp;D spending were capitalized (shown for reference only; does not change DCF inputs)."></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Layer 2: Five Quality Gates & Moat Duration -->
+        <div class="dossier-section">
+          <div class="section-title">Five quality gates and moat duration</div>
+          <div class="waterfall-stepper" id="dossier-stepper"></div>
+          <div id="dossier-verdict"></div>
+          <div id="dossier-g2r-box" class="metric-box" style="margin-top: 10px; display: none; border-color: var(--red-border); background: rgba(244, 63, 94, 0.06);">
+            <div class="label" style="color: var(--red);" title="Mandate perimeter limit affecting market jurisdiction, societal license, or cyclicality.">Mandate perimeter limit</div>
+            <div class="prose" style="margin-top: 4px;" id="dossier-g2r"></div>
+          </div>
+        </div>
+
+        <!-- Layer 3: Core Investment Thesis, Segments & Monitoring Trigger -->
+        <div class="dossier-section" id="dossier-thesis-section">
+          <div class="section-title">Business profile, moat, and segments</div>
+          <div id="dossier-note-box" class="metric-box" style="margin-bottom: 10px; display: none;">
+            <div class="label" style="color: var(--accent);" title="Business model and customer economics compiled from the qualitative data layer.">Business model and customers</div>
+            <div class="prose" style="margin-top: 4px;" id="dossier-note"></div>
+          </div>
+
+          <div id="dossier-moat-note-box" class="metric-box" style="margin-bottom: 10px; display: none;">
+            <div class="label" style="color: var(--accent);" title="Competitive barrier architecture and pricing regime relative to inflation.">Moat and pricing regime</div>
+            <div class="prose" style="margin-top: 4px;" id="dossier-moat-note"></div>
+          </div>
+
+          <div id="dossier-g4n-box" class="metric-box" style="margin-bottom: 10px; display: none;">
+            <div class="label" style="color: var(--accent);" title="Industry structure, competitive threats, and forward durability outlook.">Industry dynamics and forward outlook</div>
+            <div class="prose" style="margin-top: 4px;" id="dossier-g4n-note"></div>
+          </div>
+
+          <div id="dossier-segments-box" class="metric-box" style="margin-bottom: 10px; display: none;">
+            <div class="label" style="color: var(--accent);" title="Operating segment revenue and profit mix, moat barrier strength, and forward growth outlook.">Operating segments</div>
+            <div id="dossier-segments-body" style="margin-top: 6px; font-size: 12px;"></div>
+          </div>
+
+          <div id="dossier-kpi-trigger-box" class="metric-box" style="display: none; border-color: rgba(56, 189, 248, 0.35);">
+            <div class="label" style="color: var(--accent);" title="Primary operating metric and early risk signal to monitor across filings.">Key monitoring trigger</div>
+            <div class="prose" style="margin-top: 4px;" id="dossier-kpi-trigger"></div>
+          </div>
+        </div>
+
+        <!-- Layer 4: Collapsible Deep-Dive Audits & Evidence -->
+        <div class="dossier-section" id="dossier-deepdive-section">
+          <div class="section-title">Deep-dive audits and evidence</div>
+
+          <details class="dossier-accordion" id="dossier-acc-rating">
+            <summary class="dossier-acc-head">
+              <span class="dossier-acc-title"><span class="dossier-acc-chevron">▸</span> How this rating was calculated</span>
+              <span class="dossier-acc-badge" id="dossier-acc-rating-badge">-</span>
+            </summary>
+            <div class="dossier-acc-body">
+              <div id="dossier-rating-audit-body"></div>
+            </div>
+          </details>
+
+          <details class="dossier-accordion" id="dossier-acc-cap">
+            <summary class="dossier-acc-head">
+              <span class="dossier-acc-title"><span class="dossier-acc-chevron">▸</span> Moat duration (CAP) and growth runway</span>
+              <span class="dossier-acc-badge" id="dossier-acc-cap-badge">-</span>
+            </summary>
+            <div class="dossier-acc-body">
+              <div class="grid-3">
+                <div class="metric-box">
+                  <div class="label" title="Moat CAP (years RONIC fades toward terminal return) and growth runway (years organic growth fades toward 3.0%, capped at moat CAP).">CAP / Runway</div>
+                  <div class="value" style="font-size: 13.5px;" id="dossier-cap-our">-</div>
+                </div>
+                <div class="metric-box">
+                  <div class="label" title="Years of competitive advantage needed for DCF fair value to match today's share price.">Market-implied CAP</div>
+                  <div class="value" style="font-size: 13.5px;" id="dossier-cap-implied">-</div>
+                </div>
+                <div class="metric-box">
+                  <div class="label" title="Our moat CAP minus market-implied CAP. Positive means our moat duration exceeds what the market prices in.">CAP margin</div>
+                  <div class="value" style="font-size: 13.5px;" id="dossier-cap-margin">-</div>
+                </div>
+              </div>
+              <div id="dossier-cap-scorecard" class="metric-box" style="display: none;">
+                <div class="label" style="color: var(--accent);" title="Breakdown of moat CAP (industry baseline plus moat bonus minus competitive threats) and growth runway.">Moat CAP and growth runway breakdown</div>
+                <div id="dossier-cap-scorecard-body" style="margin-top: 6px;"></div>
+              </div>
+              <div id="dossier-rwn-box" class="metric-box" style="display: none;">
+                <div class="label" style="color: var(--accent);" title="Forward reinvestment runway rationale covering market saturation, addressable market expansion, or sector adjustments.">Growth runway note</div>
+                <div class="prose" style="margin-top: 4px;" id="dossier-rwn-note"></div>
+              </div>
+            </div>
+          </details>
+
+          <details class="dossier-accordion" id="dossier-acc-audit">
+            <summary class="dossier-acc-head">
+              <span class="dossier-acc-title"><span class="dossier-acc-chevron">▸</span> Balance sheet, stewardship, and pillar breakdown</span>
+              <span class="dossier-acc-badge" id="dossier-acc-audit-badge">-</span>
+            </summary>
+            <div class="dossier-acc-body">
+              <div class="grid-2" id="dossier-g56-row" style="display: none;">
+                <div class="metric-box">
+                  <div class="label" title="Management execution and owner stewardship posture from the qualitative data layer.">Stewardship and allocation</div>
+                  <div class="value" style="font-size: 13.5px;" id="dossier-g5-mgmt">-</div>
+                </div>
+                <div class="metric-box">
+                  <div class="label" title="Automated balance-sheet and cash-conversion safety status.">Balance-sheet safety</div>
+                  <div class="value" style="font-size: 13.5px;" id="dossier-g6-cash">-</div>
+                </div>
+              </div>
+              <div class="metric-box">
+                <div class="label" title="Automated balance-sheet and cash-conversion checks (3-year medians). Three or more flags cap the rating below investment grade.">Balance-sheet and cash-flow checks (status: <b id="dossier-g6-answer">-</b>)</div>
+                <div id="dossier-g6-checks" class="g6-checks-grid"></div>
+              </div>
+              <div id="dossier-quality-audit" class="metric-box" style="display: none;">
+                <div class="label" style="color: var(--accent);" title="Five-pillar qualitative review and quantitative synthesis feeding the equity rating.">Five-pillar qualitative and rating synthesis</div>
+                <div id="dossier-quality-audit-body" style="margin-top: 6px; font-size: 12px;"></div>
+              </div>
+            </div>
+          </details>
+
+          <details class="dossier-accordion" id="dossier-acc-evidence">
+            <summary class="dossier-acc-head">
+              <span class="dossier-acc-title"><span class="dossier-acc-chevron">▸</span> Financial data notes</span>
+              <span class="dossier-acc-badge" id="dossier-acc-evidence-badge">Notes</span>
+            </summary>
+            <div class="dossier-acc-body">
+              <div id="dossier-evidence-box" class="metric-box" style="display: none;">
+                <div class="label" style="color: var(--accent);" title="Multi-year financial track record, segment economics, pricing power proof, and capital allocation history.">Track record and evidence</div>
+                <div class="prose" style="margin-top: 4px;" id="dossier-evidence"></div>
+              </div>
+              <div id="dossier-fin-note-box" class="metric-box" style="display: none;">
+                <div class="label" style="color: var(--text-dim);" title="Data source notes, accounting adjustments, and financial data flags.">Financial notes</div>
+                <div class="prose" style="margin-top: 4px;" id="dossier-fin-note"></div>
+              </div>
+            </div>
+          </details>
+        </div>
+      </div> <!-- End #pane-dossier-overview -->
+
+      <!-- Tab Pane 2: Financial Ratios (Statements, Regime-Aware Key Ratios, Dividends & Buybacks) -->
+      <div id="pane-dossier-ratios" class="dossier-tab-pane" role="tabpanel" aria-labelledby="tab-btn-dossier-ratios">
+        <!-- Card 1: Financials (Income Statement & Balance Sheet) -->
+        <div class="audit-card">
+          <div class="audit-card-header" style="margin-bottom: 12px;">
+            <span class="audit-card-title"><span>Financials (<span id="fr-ccy-label">-</span>)</span></span>
+            <div class="fr-period-toggle" role="group" aria-label="Financial statement period">
+              <button type="button" class="fr-period-btn active" id="fr-period-annual" data-fr-mode="annual" aria-pressed="true" onclick="setFrPeriodMode('annual')">Annual</button>
+              <button type="button" class="fr-period-btn" id="fr-period-ttm" data-fr-mode="ttm" aria-pressed="false" onclick="setFrPeriodMode('ttm')">TTM</button>
+              <button type="button" class="fr-period-btn" id="fr-period-quarterly" data-fr-mode="quarterly" aria-pressed="false" onclick="setFrPeriodMode('quarterly')">Quarterly</button>
+            </div>
+          </div>
+
+          <div class="fr-two-col">
+            <div class="fr-sub-card">
+              <div class="fr-sub-hdr">
+                <div class="fr-sub-head">
+                  <span class="fr-sub-title">Income statement</span>
+                  <span class="fr-cagr-badge" id="fr-is-cagr" title="5-year compound annual revenue growth rate">
+                    <span class="fr-cagr-lbl">5Y revenue CAGR</span>
+                    <strong class="fr-cagr-val" id="fr-is-cagr-val">-</strong>
+                  </span>
+                </div>
+                <div class="fr-sub-meta-row">
+                  <div class="fr-sub-meta" id="fr-is-meta">10-year annual</div>
+                </div>
+              </div>
+              <div class="fr-chart-wrap" id="fr-is-wrap">
+                <div id="fr-is-chart"></div>
+                <div class="fr-tooltip" id="fr-is-tooltip"></div>
+              </div>
+              <div class="fr-legend" id="fr-is-legend">
+                <span class="fr-legend-item"><span class="fr-dot" style="background: #10b981;"></span> Revenue</span>
+                <span class="fr-legend-item"><span class="fr-dot" style="background: #818cf8;"></span> Net income</span>
+                <span class="fr-legend-item"><span class="fr-line-dot" style="background: #f59e0b;"></span> Net margin</span>
+              </div>
+            </div>
+
+            <div class="fr-sub-card">
+              <div class="fr-sub-hdr">
+                <div class="fr-sub-head">
+                  <span class="fr-sub-title">Balance sheet</span>
+                  <span class="fr-cagr-badge" id="fr-bs-cagr" title="5-year compound annual total assets growth rate">
+                    <span class="fr-cagr-lbl" id="fr-bs-cagr-lbl">5Y asset CAGR</span>
+                    <strong class="fr-cagr-val" id="fr-bs-cagr-val">-</strong>
+                  </span>
+                </div>
+                <div class="fr-sub-meta-row">
+                  <div class="fr-sub-meta" id="fr-bs-meta">10-year annual</div>
+                  <button type="button" role="switch" class="fr-switch" id="fr-bs-bb-toggle" aria-checked="false" onclick="toggleFrBsBuybacks()" title="Stack cumulative net share buybacks onto total assets and add them back to book equity.">
+                    <span class="fr-switch-lbl">Add back buybacks</span>
+                    <span class="fr-switch-track" aria-hidden="true"><span class="fr-switch-thumb"></span></span>
+                  </button>
+                </div>
+              </div>
+              <div class="fr-chart-wrap" id="fr-bs-wrap">
+                <div id="fr-bs-chart"></div>
+                <div class="fr-tooltip" id="fr-bs-tooltip"></div>
+              </div>
+              <div class="fr-legend" id="fr-bs-legend">
+                <span class="fr-legend-item" title="Net property, plant, and equipment plus accounts receivable and inventory."><span class="fr-sq" style="background: #10b981;"></span> Tangible operating</span>
+                <span class="fr-legend-item" title="Cash, cash equivalents, and short-term marketable investments."><span class="fr-sq" style="background: #2dd4bf;"></span> Cash and short-term</span>
+                <span class="fr-legend-item" title="Acquired goodwill and identifiable intangible assets."><span class="fr-sq" style="background: #f472b6;"></span> Goodwill and intangibles</span>
+                <span class="fr-legend-item" title="Residual non-current assets (or loans and investment securities for financial institutions)."><span class="fr-sq" style="background: #64748b;"></span> <span id="fr-bs-leg-other-lbl">Other assets</span></span>
+                <span class="fr-legend-item" id="fr-bs-leg-bb" style="display: none;"><span class="fr-dot-bb-stack"></span> Cumulative buybacks</span>
+                <span class="fr-legend-item"><span class="fr-dot" style="background: #818cf8;"></span> Total liabilities</span>
+                <span class="fr-legend-item"><span class="fr-line-dot" style="background: #f59e0b;"></span> <span id="fr-bs-leg-line-lbl">Liabilities / equity</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Key Ratios (Annual, TTM, or Quarterly Sparkcharts, Regime-Aware) -->
+        <div class="audit-card">
+          <div class="audit-card-header" style="margin-bottom: 6px;">
+            <span class="audit-card-title"><span>Key ratios (<span id="fr-regime-label">Operating metrics - ROIC</span>)</span></span>
+            <div class="fr-period-toggle" role="group" aria-label="Key ratios period">
+              <button type="button" class="fr-period-btn active" data-fr-mode="annual" aria-pressed="true" onclick="setFrPeriodMode('annual')">Annual</button>
+              <button type="button" class="fr-period-btn" data-fr-mode="ttm" aria-pressed="false" onclick="setFrPeriodMode('ttm')">TTM</button>
+              <button type="button" class="fr-period-btn" data-fr-mode="quarterly" aria-pressed="false" onclick="setFrPeriodMode('quarterly')">Quarterly</button>
+            </div>
+          </div>
+          <div class="fr-sub-meta" id="fr-ratios-sub" style="margin-bottom: 8px;">10-year annual - live multiple highlighted</div>
+          <div class="fr-legend" style="margin-bottom: 12px;">
+            <span class="fr-legend-item"><span class="fr-line-dot-dotted"></span> Period median</span>
+            <span class="fr-legend-item"><span class="fr-line-dot-hurdle"></span> Hurdle rate (ROIC / ROE)</span>
+            <span class="fr-legend-item"><span class="fr-dot" style="background: #38bdf8;"></span> Live multiple</span>
+            <span class="fr-legend-item"><span class="fr-dot" style="background: #f43f5e;"></span> Negative</span>
+          </div>
+          <div class="fr-ratio-grid" id="fr-ratio-grid"></div>
+        </div>
+
+        <!-- Card 3: Unit Economics (TTM Labor Productivity Strip + Regime-Aware Sparkcharts) -->
+        <div class="audit-card">
+          <div class="audit-card-header" style="margin-bottom: 6px;">
+            <span class="audit-card-title"><span>Unit economics (<span id="fr-ue-regime-label">Operating model</span>)</span></span>
+            <div class="fr-period-toggle" role="group" aria-label="Unit economics period">
+              <button type="button" class="fr-period-btn active" data-fr-mode="annual" aria-pressed="true" onclick="setFrPeriodMode('annual')">Annual</button>
+              <button type="button" class="fr-period-btn" data-fr-mode="ttm" aria-pressed="false" onclick="setFrPeriodMode('ttm')">TTM</button>
+              <button type="button" class="fr-period-btn" data-fr-mode="quarterly" aria-pressed="false" onclick="setFrPeriodMode('quarterly')">Quarterly</button>
+            </div>
+          </div>
+          <div class="fr-sub-meta-row" style="margin-bottom: 10px;">
+            <div class="fr-sub-meta" id="fr-ue-sub">Trailing 12-month labor productivity and 10-year unit margins</div>
+            <div class="fr-period-toggle fr-period-toggle-sm" role="group" aria-label="Profit per employee basis">
+              <button type="button" class="fr-period-btn active" data-ue-prof="ebit" aria-pressed="true" onclick="setFrUeProfitMode('ebit')">EBIT / employee</button>
+              <button type="button" class="fr-period-btn" data-ue-prof="oe" aria-pressed="false" onclick="setFrUeProfitMode('oe')">Owner Earnings / employee</button>
+            </div>
+          </div>
+
+          <!-- 4-Chip TTM Labor Productivity Strip -->
+          <div class="vl-kpi-strip" style="margin-bottom: 14px;">
+            <div class="vl-kpi-tile">
+              <span class="lbl">Full-time employees</span>
+              <span class="val" id="fr-ue-emp">-</span>
+              <span class="sub" id="fr-ue-emp-sub">Reported headcount</span>
+            </div>
+            <div class="vl-kpi-tile">
+              <span class="lbl">Revenue / employee</span>
+              <span class="val" id="fr-ue-rev-emp">-</span>
+              <span class="sub" id="fr-ue-rev-emp-sub">Trailing 12 months</span>
+            </div>
+            <div class="vl-kpi-tile">
+              <span class="lbl" id="fr-ue-prof-lbl">Operating profit / employee</span>
+              <span class="val" id="fr-ue-prof-emp">-</span>
+              <span class="sub" id="fr-ue-prof-emp-sub">Trailing 12-month EBIT</span>
+            </div>
+            <div class="vl-kpi-tile">
+              <span class="lbl">Stock pay / employee</span>
+              <span class="val" id="fr-ue-sbc-emp">-</span>
+              <span class="sub" id="fr-ue-sbc-emp-sub">Stock-based compensation</span>
+            </div>
+          </div>
+
+          <div class="fr-legend" id="fr-ue-legend" style="margin-bottom: 12px;">
+            <span class="fr-legend-item"><span class="fr-line-dot-dotted"></span> Period median</span>
+            <span class="fr-legend-item" id="fr-ue-leg-float"><span class="fr-dot" style="background: #10b981;"></span> Customer or supplier float (negative working capital)</span>
+            <span class="fr-legend-item"><span class="fr-dot" style="background: #f43f5e;"></span> Negative</span>
+          </div>
+          <div class="fr-ratio-grid" id="fr-ue-grid"></div>
+        </div>
+
+        <!-- Card 4: Dividends, Buybacks, and Share Count -->
+        <div class="audit-card">
+          <div class="audit-card-header" style="margin-bottom: 6px;">
+            <span class="audit-card-title">Dividends, buybacks, and share count</span>
+          </div>
+          <div class="fr-sub-meta" id="fr-capret-sub" style="margin-bottom: 12px;">Trailing 12-month yields, payout ratio, dividends, and buybacks</div>
+
+          <!-- 4-Chip Summary Strip -->
+          <div class="vl-kpi-strip" style="margin-bottom: 14px;">
+            <div class="vl-kpi-tile">
+              <span class="lbl">Dividend yield</span>
+              <span class="val" id="fr-kpi-dy">-</span>
+              <span class="sub" id="fr-kpi-dy-sub">Trailing 12 months</span>
+            </div>
+            <div class="vl-kpi-tile">
+              <span class="lbl">Buyback yield</span>
+              <span class="val" id="fr-kpi-bby">-</span>
+              <span class="sub" id="fr-kpi-bby-sub">Trailing 12 months</span>
+            </div>
+            <div class="vl-kpi-tile">
+              <span class="lbl">Total shareholder yield</span>
+              <span class="val" id="fr-kpi-tsy">-</span>
+              <span class="sub">Dividends plus buybacks</span>
+            </div>
+            <div class="vl-kpi-tile">
+              <span class="lbl">Share count change</span>
+              <span class="val" id="fr-kpi-shchg">-</span>
+              <span class="sub" id="fr-kpi-shchg-sub">Diluted shares</span>
+            </div>
+          </div>
+
+          <div class="fr-two-col" style="margin-bottom: 14px;">
+            <!-- Payout Ratio Donut -->
+            <div class="fr-sub-card">
+              <div class="fr-sub-head">
+                <span class="fr-sub-title">Dividend payout ratio</span>
+                <select class="fr-year-select" id="fr-payout-year" aria-label="Select payout period" onchange="onFrPayoutYearChange(this.value)"></select>
+              </div>
+              <div id="fr-payout-body"></div>
+            </div>
+
+            <!-- Dividend Growth (DPS + Yield + TTM + Announced) -->
+            <div class="fr-sub-card">
+              <div class="fr-sub-hdr">
+                <div class="fr-sub-head">
+                  <span class="fr-sub-title">Dividend growth</span>
+                  <div class="fr-period-toggle fr-period-toggle-sm" role="group" aria-label="Dividend growth period">
+                    <button type="button" class="fr-period-btn active" data-fr-mode="annual" aria-pressed="true" onclick="setFrPeriodMode('annual')">Annual</button>
+                    <button type="button" class="fr-period-btn" data-fr-mode="ttm" aria-pressed="false" onclick="setFrPeriodMode('ttm')">TTM</button>
+                    <button type="button" class="fr-period-btn" data-fr-mode="quarterly" aria-pressed="false" onclick="setFrPeriodMode('quarterly')">Quarterly</button>
+                  </div>
+                </div>
+                <div class="fr-sub-meta" id="fr-div-meta">10-year annual</div>
+              </div>
+              <div class="fr-chart-wrap" id="fr-div-wrap">
+                <div id="fr-div-chart"></div>
+                <div class="fr-tooltip" id="fr-div-tooltip"></div>
+              </div>
+              <div class="fr-legend" id="fr-div-legend">
+                <span class="fr-legend-item"><span class="fr-dot" style="background: #10b981;"></span> Dividend per share</span>
+                <span class="fr-legend-item" id="fr-div-leg-ttm" style="display: none;"><span class="fr-dot-ttm"></span> TTM</span>
+                <span class="fr-legend-item" id="fr-div-leg-ann" style="display: none;"><span class="fr-dot-announced"></span> Announced</span>
+                <span class="fr-legend-item"><span class="fr-line-dot" style="background: #f59e0b;"></span> Dividend yield</span>
+              </div>
+              <div class="fr-announced-meta" id="fr-div-announced-meta"></div>
+            </div>
+          </div>
+
+          <!-- Buybacks & Diluted Share Count -->
+          <div class="fr-sub-card">
+            <div class="fr-sub-hdr">
+              <div class="fr-sub-head">
+                <span class="fr-sub-title">Buybacks and diluted share count</span>
+                <div class="fr-period-toggle fr-period-toggle-sm" role="group" aria-label="Buybacks period">
+                  <button type="button" class="fr-period-btn active" data-fr-mode="annual" aria-pressed="true" onclick="setFrPeriodMode('annual')">Annual</button>
+                  <button type="button" class="fr-period-btn" data-fr-mode="ttm" aria-pressed="false" onclick="setFrPeriodMode('ttm')">TTM</button>
+                  <button type="button" class="fr-period-btn" data-fr-mode="quarterly" aria-pressed="false" onclick="setFrPeriodMode('quarterly')">Quarterly</button>
+                </div>
+              </div>
+              <div class="fr-sub-meta" id="fr-bb-meta">10-year annual</div>
+            </div>
+            <div class="fr-chart-wrap" id="fr-bb-wrap">
+              <div id="fr-bb-chart"></div>
+              <div class="fr-tooltip" id="fr-bb-tooltip"></div>
+            </div>
+            <div class="fr-legend" id="fr-bb-legend">
+              <span class="fr-legend-item"><span class="fr-dot" style="background: #10b981;"></span> Net buybacks</span>
+              <span class="fr-legend-item"><span class="fr-dot" style="background: #f43f5e;"></span> Net issuance</span>
+              <span class="fr-legend-item" id="fr-bb-leg-ytd" style="display: none;"><span class="fr-dot-ytd"></span> <span id="fr-bb-leg-ytd-lbl">Current year YTD</span></span>
+              <span class="fr-legend-item"><span class="fr-line-dot" style="background: #f59e0b;"></span> Buyback yield</span>
+              <span class="fr-legend-item"><span class="fr-line-dot-dashed"></span> Diluted shares</span>
+            </div>
+          </div>
+
+          <div class="vl-footnote" id="fr-footnote">
+            Financial statements and per-share figures use the company's reporting currency. Historical valuation multiples convert period-end share prices into the reporting currency before computing ratios. TTM bars show the latest four reported quarters, asterisk (*) bars show current fiscal year-to-date buybacks, and Announced bars show the declared forward annual dividend rate.
+          </div>
+        </div>
+      </div> <!-- End #pane-dossier-ratios -->
+
+      <!-- Tab Pane 3: Valuation & Sandbox -->
+      <div id="pane-dossier-valuation" class="dossier-tab-pane" role="tabpanel" aria-labelledby="tab-btn-dossier-valuation">
+        <!-- Part 1: Audit Breakdown -->
+        <div class="dossier-section">
+          <div class="section-title">
+            <span>Valuation inputs and breakdown</span>
+            <div class="valuation-top-actions">
+              <span class="binding-badge" id="audit-binding-badge">Active assumption</span>
+              <button type="button" class="btn-audit-link" onclick="openValuationSandbox()" title="Scroll directly to the interactive What-if valuation sandbox">What-if sandbox ↓</button>
+            </div>
+          </div>
+
+          <!-- 1. Moat CAP, Growth Runway & Hurdle Rate Card -->
+          <div class="audit-card">
+            <div class="audit-card-header">
+              <span class="audit-card-title"><span>🛡️</span><span>1. Moat CAP, growth runway, and hurdle rate</span></span>
+              <span class="val" id="audit-cap-summary" style="color: var(--accent); font-size: 12.5px; font-weight: 600;">-</span>
+            </div>
+            <div class="audit-grid">
+              <div class="audit-stat">
+                <span class="lbl" title="Moat CAP: years over which RONIC holds steady for the first 20% of the horizon and then fades linearly to terminal RONIC (also caps growth runway).">Moat CAP (ROIC fade)</span>
+                <span class="val" id="audit-cap-years">-</span>
+                <span class="sub" id="audit-cap-tier">-</span>
+              </div>
+              <div class="audit-stat">
+                <span class="lbl" title="Growth runway: years over which organic growth holds steady for the first 20% of the horizon and then fades linearly back to 3.0% inflation (capped at moat CAP).">Growth runway</span>
+                <span class="val" id="audit-capg-years">-</span>
+                <span class="sub" id="audit-capg-tier">-</span>
+              </div>
+              <div class="audit-stat">
+                <span class="lbl" title="Hurdle discount rate used in the DCF: 7.50% for operating companies, 9.25% for balance-sheet financials.">Hurdle rate</span>
+                <span class="val" id="audit-cap-rate">-</span>
+                <span class="sub" id="audit-cap-rate-sub">-</span>
+              </div>
+              <div class="audit-stat">
+                <span class="lbl" title="Years of competitive advantage needed for DCF fair value to match today's share price.">Market-implied CAP</span>
+                <span class="val" id="audit-cap-market">-</span>
+                <span class="sub" id="audit-cap-gap">-</span>
+              </div>
+            </div>
+            <div class="filter-step-box">
+              <div style="display: flex; justify-content: space-between; font-size: 12px; flex-wrap: wrap; gap: 6px;">
+                <span style="color: var(--text-dim);" title="Primary economic moat type.">Primary moat: <b style="color: var(--text-main);" id="audit-moat-arch">-</b></span>
+                <span style="color: var(--text-dim);" title="Pricing power and ROIC proof (ability to raise prices at or above inflation with ROIC ≥ 12%).">Pricing power: <b style="color: var(--text-main);" id="audit-moat-pricing">-</b></span>
+              </div>
+              <div id="audit-cap-derivation" style="margin-top: 8px;"></div>
+            </div>
+          </div>
+
+          <!-- 2. Growth Rate, Buybacks & RONIC Card -->
+          <div class="audit-card">
+            <div class="audit-card-header">
+              <span class="audit-card-title"><span>📈</span><span>2. Growth rate, buybacks, and RONIC</span></span>
+              <span class="val" style="color: var(--accent); font-size: 14px;" id="audit-gexp-summary">-</span>
+            </div>
+
+            <!-- Anchor 1: Near-Term 1Y Context -->
+            <div class="filter-step-box" id="box-filter-supply">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <strong style="font-size: 12px; color: var(--text-main);" title="Trailing 1-year revenue growth for context; never lowers the long-term model growth estimate.">Recent 1-year sales growth</strong>
+                <span class="val" style="font-size: 12.5px;" id="audit-sales1y-val">-</span>
+              </div>
+              <div style="font-size: 12px; color: var(--text-dim); display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px;">
+                <span title="Trailing 1-year growth in operating costs.">1Y operating cost growth: <b id="audit-opcost1y-val" style="color: var(--text-muted);">-</b></span>
+                <span title="Net 5-year annualized share buyback yield (positive = share reduction; negative = dilution).">Buybacks / dilution: <b id="audit-bb-val" style="color: var(--text-muted);">-</b></span>
+              </div>
+              <div style="font-size: 11.5px; color: var(--text-dim); margin-top: 2px;">Context only: a single weak year never lowers long-term model growth.</div>
+            </div>
+
+            <!-- Anchor 2: Model Growth Breakdown -->
+            <div class="filter-step-box" id="box-filter-demand">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <strong style="font-size: 12px; color: var(--text-main);" title="How model growth is built from 10-year dilution-adjusted sales growth, earnings quality checks, and mean reversion.">Model growth breakdown (<span id="audit-salesyrs-val">10Y</span>)</strong>
+                <span class="val" style="font-size: 12.5px;" id="audit-gdemand-val">-</span>
+              </div>
+              <div style="font-size: 12px; color: var(--text-dim); display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px;">
+                <span title="Final organic model growth rate used in the DCF (0% to 12% cap).">Model growth: <b id="audit-salescagr-val" style="color: var(--accent);">-</b></span>
+                <span title="10-year dilution-adjusted operating cost growth (fallback when sales history is unavailable).">10Y cost growth: <b id="audit-opcostcagr-val" style="color: var(--text-muted);">-</b></span>
+                <span title="Cycle Owner EPS annual growth net of buybacks (reference or fallback).">Cycle Owner EPS growth: <b id="audit-oecagr-val" style="color: var(--text-muted);">-</b></span>
+              </div>
+              <div id="audit-g-waterfall" style="margin-top: 8px; font-size: 11.5px; color: var(--text-dim);"></div>
+            </div>
+
+            <!-- Anchor 3: RONIC Breakdown -->
+            <div class="filter-step-box" id="box-filter-fade">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <strong style="font-size: 12px; color: var(--text-main);" title="How RONIC is built from tangible ROIC, GAAP ROIC, cash acquisition spend, and the 50% cap.">RONIC breakdown</strong>
+                <span class="val" style="font-size: 12.5px;" id="audit-roic-val">-</span>
+              </div>
+              <div style="font-size: 12px; color: var(--text-dim); display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px;">
+                <span title="Return on tangible invested capital (excludes goodwill and acquired intangibles).">Tangible ROIC: <b id="audit-roictang-val" style="color: var(--text-muted);">-</b></span>
+                <span title="GAAP Return on Invested Capital (includes goodwill and acquired intangibles).">GAAP ROIC: <b id="audit-roicgaap-val" style="color: var(--text-muted);">-</b></span>
+                <span title="Cash-funded acquisition spend as a share of operating profit over 10 years.">M&amp;A spend: <b id="audit-mashare-val" style="color: var(--text-muted);">-</b></span>
+                <span title="Share of Owner Earnings retained over the past 5 years (1 minus dividend payout).">5Y retention: <b id="audit-retention-val" style="color: var(--text-muted);">-</b></span>
+              </div>
+              <div id="audit-ronic-waterfall" style="margin-top: 8px; font-size: 11.5px; color: var(--text-dim);"></div>
+              <div id="audit-rd-diag" style="display: none; margin-top: 8px; font-size: 12px; color: var(--text-dim);"></div>
+              <div style="font-size: 11.5px; color: var(--text-dim); margin-top: 4px;" id="audit-roic-note">RONIC holds steady for the first 20% of moat CAP, then fades linearly toward a conservative terminal level (capped at 20%).</div>
+            </div>
+
+            <!-- Anchor 4: Capital Allocation Track Record (Read-Only Diagnostic) -->
+            <div class="filter-step-box" id="box-cap-alloc" style="display: none;">
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                <strong style="font-size: 12px; color: var(--text-main);" title="Read-only historical Owner Earnings deployment, intrinsic value created per unit retained, and buyback timing relative to point-in-time fair value."><span>Capital allocation track record (<span id="audit-capalloc-span">10Y</span>)</span></strong>
+                <span class="val" style="font-size: 12px;" id="audit-capalloc-headline">-</span>
+              </div>
+              <div id="audit-capalloc-body" style="font-size: 11.5px; color: var(--text-dim); display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px;"></div>
+            </div>
+
+            <!-- Step B: Growth Summary -->
+            <div class="filter-step-box" id="box-filter-gravity">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <strong style="font-size: 12px; color: var(--text-main);" title="Organic model growth (used in the DCF) and per-share growth including net share buybacks.">Organic model growth and per-share growth</strong>
+                <span class="val" style="font-size: 12.5px;" id="audit-fade-val">-</span>
+              </div>
+              <div style="font-size: 12px; color: var(--text-dim); display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px;">
+                <span title="Expected per-share growth including positive net share buybacks.">Per-share growth (+buybacks): <b id="audit-glog-val" style="color: var(--text-muted);">-</b></span>
+              </div>
+              <div style="font-size: 11.5px; color: var(--text-dim); margin-top: 2px;" id="audit-gformula">Organic model growth (0% to 12%) holds steady for the first 20% of growth runway, fades linearly toward 3.0% inflation, and then holds flat until moat CAP ends.</div>
+            </div>
+          </div>
+
+          <!-- 3. Fair P/E Breakdown Card -->
+          <div class="audit-card">
+            <div class="audit-card-header">
+              <span class="audit-card-title"><span>⚖️</span><span>3. Fair P/E breakdown (<span id="audit-dcf-rate">hurdle</span>)</span></span>
+              <span class="val" style="color: var(--accent); font-size: 14px;" id="audit-parmult-summary">-</span>
+            </div>
+            <div class="audit-grid">
+              <div class="audit-stat">
+                <span class="lbl" title="Present value of Free Cash Flows earned during the moat CAP period, expressed as a multiple of Year-1 Owner EPS.">CAP period value</span>
+                <span class="val" id="audit-tgrowth-val">-</span>
+                <span class="sub" id="audit-tgrowth-sub">Years 1..CAP FCF</span>
+              </div>
+              <div class="audit-stat">
+                <span class="lbl" title="Present value of cash flows earned after the moat CAP period ends, expressed as a multiple of Year-1 Owner EPS.">Terminal value</span>
+                <span class="val" id="audit-troic-val">-</span>
+                <span class="sub">Value after CAP</span>
+              </div>
+              <div class="audit-stat">
+                <span class="lbl" title="Total DCF fair P/E = CAP period value + terminal value.">DCF fair P/E</span>
+                <span class="val" id="audit-rawpar-val">-</span>
+                <span class="sub">CAP + terminal</span>
+              </div>
+            </div>
+            <div class="filter-step-box">
+              <div style="display: flex; justify-content: space-between; font-size: 12px; flex-wrap: wrap; gap: 6px; color: var(--text-dim);">
+                <span title="0g P/E and 0g price assuming 3.0% perpetual inflation growth and maintenance reinvestment.">0g floor (3% inflation): <b id="audit-termmult-val" style="color: var(--accent);">-</b> (<span id="audit-termval-val" style="color: var(--text-muted);">-</span>)</span>
+                <span title="Year-1 Free Cash Flow payout ratio (share of Owner Earnings not needed to fund organic growth).">Year-1 FCF payout: <b id="audit-reinv-val" style="color: var(--text-main);">-</b></span>
+                <span title="Historical 5-year low-to-high P/E multiple range (reference only; does not enter DCF).">5Y P/E range: <span id="audit-mh-val" style="color: var(--text-muted); font-weight: 500;">-</span></span>
+                <span title="Active Owner EPS (latest clean annual Owner EPS) used as Year-1 starting earnings in the DCF.">Active Owner EPS: <b id="audit-peakeps-val" style="color: var(--text-main);">-</b></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Part 2: Interactive Sensitivity Sandbox -->
+        <div class="sandbox-panel" id="dossier-sandbox-panel">
+          <div class="sandbox-header">
+            <div>
+              <div class="section-title" style="margin-bottom: 2px;">What-if valuation sandbox</div>
+              <div style="font-size: 12px; color: var(--text-dim);">Adjust assumptions below to recalculate fair P/E, fair value, and perpetual IRR in real time.</div>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <button type="button" class="btn-export" title="Restore all sandbox sliders and overrides to baseline values." onclick="resetSandboxValuation()">↺ Reset</button>
+            </div>
+          </div>
+          <div id="sb-holdco-hint" style="display: none; font-size: 11.5px; color: var(--amber); margin-top: -6px;">Book-value anchored: Growth and RONIC sliders apply only if you override Active Owner EPS.</div>
+
+          <div class="sandbox-grid">
+            <!-- Control 1a: Moat CAP (ROIC Fade) -->
+            <div class="sandbox-group">
+              <label title="Moat CAP: years over which RONIC holds steady for the first 20% of the horizon and then fades linearly to terminal RONIC (also caps growth runway).">Moat CAP (ROIC fade): <span class="sb-val" id="sb-val-cap">20y</span></label>
+              <input type="range" class="sandbox-slider" id="sb-slider-cap" min="0" max="30" step="1" value="20" oninput="setSandboxCap(parseInt(this.value, 10))">
+              <div class="cap-btn-group">
+                <button type="button" class="cap-pill-btn" data-cap="0" onclick="setSandboxCap(0)">0y</button>
+                <button type="button" class="cap-pill-btn" data-cap="5" onclick="setSandboxCap(5)">5y</button>
+                <button type="button" class="cap-pill-btn" data-cap="10" onclick="setSandboxCap(10)">10y</button>
+                <button type="button" class="cap-pill-btn" data-cap="15" onclick="setSandboxCap(15)">15y</button>
+                <button type="button" class="cap-pill-btn" data-cap="20" onclick="setSandboxCap(20)">20y</button>
+                <button type="button" class="cap-pill-btn" data-cap="25" onclick="setSandboxCap(25)">25y</button>
+                <button type="button" class="cap-pill-btn" data-cap="30" onclick="setSandboxCap(30)">30y</button>
+              </div>
+            </div>
+
+            <!-- Control 1b: Growth Runway -->
+            <div class="sandbox-group">
+              <label title="Growth runway: years over which organic growth fades back to 3.0% inflation (capped by moat CAP and category expansion budget).">Growth runway: <span class="sb-val" id="sb-val-capg">Auto</span></label>
+              <input type="range" class="sandbox-slider" id="sb-slider-capg" min="0" max="30" step="1" value="20" oninput="setSandboxCapG(parseInt(this.value, 10))">
+              <div class="cap-btn-group">
+                <button type="button" class="cap-pill-btn" data-capg="auto" onclick="setSandboxCapG(null)">Auto</button>
+                <button type="button" class="cap-pill-btn" data-capg="0" onclick="setSandboxCapG(0)">0y</button>
+                <button type="button" class="cap-pill-btn" data-capg="5" onclick="setSandboxCapG(5)">5y</button>
+                <button type="button" class="cap-pill-btn" data-capg="10" onclick="setSandboxCapG(10)">10y</button>
+                <button type="button" class="cap-pill-btn" data-capg="15" onclick="setSandboxCapG(15)">15y</button>
+                <button type="button" class="cap-pill-btn" data-capg="20" onclick="setSandboxCapG(20)">20y</button>
+                <button type="button" class="cap-pill-btn" data-capg="25" onclick="setSandboxCapG(25)">25y</button>
+                <button type="button" class="cap-pill-btn" data-capg="30" onclick="setSandboxCapG(30)">30y</button>
+              </div>
+            </div>
+
+            <!-- Control 2: 10Y Sales Growth Anchor -->
+            <div class="sandbox-group">
+              <label title="Adjust the 10-year sales growth anchor (recomputes model growth within the 0% to 12% cap).">10Y sales growth anchor: <span class="sb-val" id="sb-val-salescagr">8.0%</span></label>
+              <input type="range" class="sandbox-slider" id="sb-slider-salescagr" min="-5" max="30" step="0.5" value="8" oninput="onSandboxSliderChange('salescagr', this.value, '%')">
+              <div id="sb-salescagr-hint" class="sb-hint" style="display: none;"></div>
+            </div>
+
+            <!-- Control 3: RONIC -->
+            <div class="sandbox-group">
+              <label title="Adjust RONIC (or ROE for balance-sheet financials) to change how much profit funds growth."><span id="sb-label-roic-text">RONIC:</span><span class="sb-val" id="sb-val-roic">20.0%</span></label>
+              <input type="range" class="sandbox-slider" id="sb-slider-roic" min="5" max="150" step="0.5" value="20" oninput="onSandboxSliderChange('roic', this.value, '%')">
+            </div>
+
+            <!-- Control 4: Active Owner EPS -->
+            <div class="sandbox-group">
+              <label title="Override starting Active Owner EPS used to convert fair P/E and 0g P/E into per-share prices.">Active Owner EPS: <span class="sb-val" id="sb-val-peakeps">-</span></label>
+              <input type="number" class="sandbox-num-input" id="sb-input-peakeps" step="0.05" oninput="onSandboxPeakChange()">
+            </div>
+
+            <!-- Control 5: Direct Growth Override -->
+            <div class="sandbox-group">
+              <label title="Override total per-share growth (%). Net buybacks are subtracted automatically to set organic DCF growth.">Total per-share growth override (+buybacks %): <span class="sb-val" id="sb-val-gest">None</span></label>
+              <div class="sandbox-input-row">
+                <input type="number" class="sandbox-num-input" id="sb-input-gest" placeholder="e.g. 7.5" step="0.1" oninput="onSandboxGestChange()">
+                <button type="button" class="btn-export" title="Clear the direct growth override." onclick="clearSandboxGest()">Clear</button>
+              </div>
+              <div id="sb-gest-org-hint" class="sb-hint" style="display: none;"></div>
+            </div>
+          </div>
+
+          <!-- Scenario Impact Delta Table -->
+          <div class="delta-table-card" style="margin-top: 6px;">
+            <table class="delta-table">
+              <thead>
+                <tr>
+                  <th>Valuation metric</th>
+                  <th>Baseline</th>
+                  <th>Scenario</th>
+                  <th>Change</th>
+                </tr>
+              </thead>
+              <tbody id="sb-delta-tbody">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <div id="sb-status-box" class="sb-status-box">
+            <span id="sb-status-verdict">Scenario: price vs fair value</span>
+            <span id="sb-irr-badge" class="badge badge-slate">Perpetual IRR: -</span>
+          </div>
+        </div>
+      </div> <!-- End #pane-dossier-valuation -->
+
+      <!-- Tab Pane 4: Year-by-Year DCF Cash Flow Schedule -->
+      <div id="pane-dossier-dcf" class="dossier-tab-pane" role="tabpanel" aria-labelledby="tab-btn-dossier-dcf">
+        <div class="dossier-section">
+          <div class="section-title">
+            <span>Year-by-year DCF cash flow schedule</span>
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; max-width: 100%;">
+              <span class="binding-badge" id="dcf-tab-mode-badge">Baseline DCF</span>
+              <button type="button" class="btn-export" id="dcf-tab-reset-btn" style="display: none;" onclick="resetSandboxValuation()">↺ Reset sandbox</button>
+            </div>
+          </div>
+
+          <!-- Summary Strip -->
+          <div class="audit-grid" style="margin-bottom: 12px;">
+            <div class="audit-stat">
+              <span class="lbl" title="Starting Active Owner EPS used as Year-1 earnings in the DCF schedule.">Starting Owner EPS</span>
+              <span class="val" id="dcf-sum-e0">-</span>
+              <span class="sub" id="dcf-sum-price">Current price: -</span>
+            </div>
+            <div class="audit-stat">
+              <span class="lbl" title="Near-term hold across the first 20% of growth runway followed by linear fade toward 3.0% inflation.">Growth fade</span>
+              <span class="val" id="dcf-sum-gfade">-</span>
+              <span class="sub" id="dcf-sum-cap">Over - yrs</span>
+            </div>
+            <div class="audit-stat">
+              <span class="lbl" title="Near-term hold across the first 20% of moat CAP followed by linear fade toward terminal RONIC, discounted at the hurdle rate.">RONIC fade</span>
+              <span class="val" id="dcf-sum-rfade">-</span>
+              <span class="sub" id="dcf-sum-disc">Over - yrs</span>
+            </div>
+            <div class="audit-stat">
+              <span class="lbl" title="DCF fair value per share = present value of CAP-period cash flows + present value of terminal value.">CAP and terminal value</span>
+              <span class="val" style="color: var(--accent);" id="dcf-sum-fv">-</span>
+              <span class="sub" id="dcf-sum-split">CAP: - , terminal: -</span>
+            </div>
+          </div>
+
+          <div id="dcf-two-clock-banner" class="metric-box" style="margin-bottom: 10px; display: none; border-color: rgba(56, 189, 248, 0.32); background: rgba(56, 189, 248, 0.07); font-size: 12px; color: var(--text-main);"></div>
+          <div id="dcf-special-note" class="metric-box" style="margin-bottom: 12px; display: none; border-color: var(--amber-border); background: rgba(245, 158, 11, 0.08); font-size: 12px; color: var(--text-main);"></div>
+
+          <!-- Year-by-Year DCF Table -->
+          <div class="dcf-table-wrap">
+            <table class="dcf-schedule-table" id="dcf-schedule-table">
+              <thead>
+                <tr>
+                  <th title="Forecast year during moat CAP followed by terminal value after CAP ends.">Year / phase</th>
+                  <th title="Annual organic growth fading linearly toward 3.0% inflation over growth runway, then holding flat.">Growth</th>
+                  <th title="RONIC fading linearly over moat CAP, plus the share of earnings reinvested (growth ÷ RONIC).">RONIC (reinvest)</th>
+                  <th title="Projected Owner Earnings per share in year t.">Owner EPS</th>
+                  <th title="Projected Free Cash Flow per share after reinvestment.">Free cash flow</th>
+                  <th title="Hurdle rate and discount factor for year t.">Discount factor</th>
+                  <th title="Present value of year t Free Cash Flow (or terminal value).">Present value</th>
+                  <th title="Running sum of discounted cash flows through year t.">Cumulative PV</th>
+                </tr>
+              </thead>
+              <tbody id="dcf-schedule-tbody">
+                <!-- Populated dynamically by renderDcfScheduleTable() -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div> <!-- End #pane-dossier-dcf -->
+
+      <!-- Tab Pane 5: Value Line (5Y History & +3Y Model Projection) -->
+      <div id="pane-dossier-valueline" class="dossier-tab-pane" role="tabpanel" aria-labelledby="tab-btn-dossier-valueline">
+        <div class="audit-card">
+          <div class="audit-card-header" style="margin-bottom: 2px;">
+            <span class="audit-card-title">Value line - 5Y history and 3Y projection</span>
+            <div class="vl-scale-toggle" role="group" aria-label="Y-axis scale">
+              <button type="button" class="vl-scale-btn active" id="vl-scale-log" onclick="setValueLineScale('log')">Log</button>
+              <button type="button" class="vl-scale-btn" id="vl-scale-linear" onclick="setValueLineScale('linear')">Linear</button>
+            </div>
+          </div>
+
+          <div class="vl-toolbar">
+            <div class="vl-legend">
+              <span class="vl-legend-item"><span class="vl-swatch" style="background: #f8fafc;"></span> Share price</span>
+              <span class="vl-legend-item"><span class="vl-swatch" style="background: #38bdf8;"></span> Fair value (TTM)</span>
+              <span class="vl-legend-item"><span class="vl-swatch" style="background: #10b981; border-top: 1px dashed #10b981;"></span> 0g value (TTM)</span>
+              <span class="vl-legend-item"><span class="vl-swatch-band"></span> 0g to fair band</span>
+              <span class="vl-legend-item"><span class="vl-swatch-proj"></span> +3Y projection</span>
+              <span class="vl-legend-item"><span class="vl-swatch-px-ref"></span> Today&rsquo;s price</span>
+              <span class="vl-legend-item"><span class="vl-swatch-dot"></span> Annual baseline</span>
+            </div>
+            <span style="font-size: 11.5px; color: var(--text-dim);" id="vl-currency-note"></span>
+          </div>
+
+          <div id="vl-special-note" class="metric-box" style="display: none; border-color: var(--amber-border); background: rgba(245, 158, 11, 0.08); font-size: 12px; color: var(--text-main);"></div>
+
+          <!-- Interactive SVG Chart -->
+          <div class="vl-chart-wrap" id="vl-chart-wrap">
+            <div id="vl-chart-container"></div>
+            <div class="vl-tooltip" id="vl-tooltip"></div>
+          </div>
+
+          <!-- 4-tile Historical Summary Strip (placed below chart so graph sits above the fold on mobile) -->
+          <div class="vl-kpi-strip" id="vl-kpi-strip">
+            <div class="vl-kpi-tile">
+              <span class="lbl">Price vs fair</span>
+              <span class="val" id="vl-kpi-vs-fv">-</span>
+              <span class="sub" id="vl-kpi-fv-sub">Fair: -</span>
+            </div>
+            <div class="vl-kpi-tile">
+              <span class="lbl">Price vs 0g</span>
+              <span class="val" id="vl-kpi-vs-g0">-</span>
+              <span class="sub" id="vl-kpi-g0-sub">0g: -</span>
+            </div>
+            <div class="vl-kpi-tile">
+              <span class="lbl">Fair value growth</span>
+              <span class="val" id="vl-kpi-fv-cagr">-</span>
+              <span class="sub" id="vl-kpi-fv-span">-</span>
+            </div>
+            <div class="vl-kpi-tile">
+              <span class="lbl">5Y below fair / 0g</span>
+              <span class="val" id="vl-kpi-below">-</span>
+              <span class="sub" id="vl-kpi-below-sub">of monthly closes</span>
+            </div>
+          </div>
+
+          <!-- Historical & Projected Step Audit Table -->
+          <div class="dcf-table-wrap" id="vl-table-wrap" style="margin-top: 2px;">
+            <table class="dcf-schedule-table" id="vl-step-table">
+              <thead>
+                <tr>
+                  <th title="Historical fiscal year or forward +1Y to +3Y projection milestone.">Period</th>
+                  <th title="Date financial results became public, or future projection date.">Effective date</th>
+                  <th title="Active Owner EPS in trading currency (split-adjusted) or projected EPS along the fade.">Owner EPS</th>
+                  <th title="Model growth rate at each fiscal year, fading toward 3% inflation over future years.">Model growth</th>
+                  <th title="RONIC at each fiscal year, fading toward terminal RONIC over future years.">RONIC</th>
+                  <th title="0g value floor = 0g P/E × Active Owner EPS.">0g value</th>
+                  <th title="DCF fair value per share (excluding cash distributed over forward projection years).">Fair value</th>
+                </tr>
+              </thead>
+              <tbody id="vl-step-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="vl-footnote">
+            Historical fair value and 0g value track trailing 12-month Owner EPS using filing dates (typically 3 months after fiscal year-end) across the trailing 5-year window, annual model growth, RONIC inputs, and current CAP assumptions. Annual rows in the table list fiscal years; the chart plots the calendar date each filing became public. The +3Y projection rolls the baseline DCF forward year by year as growth and RONIC fade; hover over projected points to view cumulative Free Cash Flow distributed.
+          </div>
+        </div>
+      </div> <!-- End #pane-dossier-valueline -->
+    </div>
+  </aside>
+
+  <!-- Embedded JSON Dataset -->
+  <script>window.__SCREENER_PARAMS__ = {"r_op": "7.50%", "r_fin": "9.25%", "g_base": "3.0%", "max_0g_op": "18.9x", "max_0g_fin": "13.6x"}; window.__SCREENER_CONFIG__ = {"mode": "split", "version": "12.1", "manifestUrl": "data/manifest.json?v=ae2367797f", "indexUrl": "data/index.json?v=0ae7fb4205", "docsUrl": "data/docs.json?v=8eef5e6728"};</script>
+  <script defer src="assets/js/state.js?v=34635275db"></script>
+  <script defer src="assets/js/table.js?v=47a1a12f21"></script>
+  <script defer src="assets/js/sp500.js?v=3bf1453b9f"></script>
+  <script defer src="assets/js/drawer.js?v=90473d8589"></script>
+  <script defer src="assets/js/financial_ratios.js?v=378ad333ca"></script>
+  <script defer src="assets/js/value_line.js?v=fcd9fa2170"></script>
+  <script defer src="assets/js/valuation.js?v=94eb50efc4"></script>
+  <script defer src="assets/js/export.js?v=248c7a010f"></script>
+  <script defer src="assets/js/passcode.js?v=2f7f922338"></script>
+</body>
+</html>
